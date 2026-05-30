@@ -1,0 +1,100 @@
+@UserManagementAPI_HostAddress = http://localhost:5062
+@ApiToken = techhive-secret-token-2024
+
+### GET all users (valid token)
+GET {{UserManagementAPI_HostAddress}}/api/users
+Accept: application/json
+Authorization: Bearer {{ApiToken}}
+
+### GET user by ID (valid token)
+GET {{UserManagementAPI_HostAddress}}/api/users/1
+Accept: application/json
+Authorization: Bearer {{ApiToken}}
+
+### POST create a new user (valid token)
+POST {{UserManagementAPI_HostAddress}}/api/users
+Content-Type: application/json
+Authorization: Bearer {{ApiToken}}
+
+{
+  "firstName": "Alice",
+  "lastName": "Johnson",
+  "email": "alice.johnson@techhive.com",
+  "department": "Finance"
+}
+
+### PUT update an existing user (valid token)
+PUT {{UserManagementAPI_HostAddress}}/api/users/1
+Content-Type: application/json
+Authorization: Bearer {{ApiToken}}
+
+{
+  "firstName": "Jane",
+  "lastName": "Smith-Updated",
+  "email": "jane.smith@techhive.com",
+  "department": "Human Resources"
+}
+
+### DELETE a user (valid token)
+DELETE {{UserManagementAPI_HostAddress}}/api/users/2
+Authorization: Bearer {{ApiToken}}
+
+### Auth test: missing token (expect 401)
+GET {{UserManagementAPI_HostAddress}}/api/users
+Accept: application/json
+
+### Auth test: invalid token (expect 401)
+GET {{UserManagementAPI_HostAddress}}/api/users
+Accept: application/json
+Authorization: Bearer invalid-token-123
+
+### Error-handling test: trigger exception (expect 500, valid token required)
+GET {{UserManagementAPI_HostAddress}}/api/users/debug/error
+Accept: application/json
+Authorization: Bearer {{ApiToken}}
+
+### Edge case: non-existent user (expect 404)
+GET {{UserManagementAPI_HostAddress}}/api/users/9999
+Accept: application/json
+Authorization: Bearer {{ApiToken}}
+
+### Edge case: invalid ID (expect 400)
+GET {{UserManagementAPI_HostAddress}}/api/users/-1
+Accept: application/json
+Authorization: Bearer {{ApiToken}}
+
+### Edge case: invalid email (expect 400)
+POST {{UserManagementAPI_HostAddress}}/api/users
+Content-Type: application/json
+Authorization: Bearer {{ApiToken}}
+
+{
+  "firstName": "Test",
+  "lastName": "User",
+  "email": "not-an-email",
+  "department": "QA"
+}
+
+### Edge case: duplicate email (expect 409)
+POST {{UserManagementAPI_HostAddress}}/api/users
+Content-Type: application/json
+Authorization: Bearer {{ApiToken}}
+
+{
+  "firstName": "Duplicate",
+  "lastName": "User",
+  "email": "jane.smith@techhive.com",
+  "department": "QA"
+}
+
+### Edge case: update non-existent user (expect 404)
+PUT {{UserManagementAPI_HostAddress}}/api/users/9999
+Content-Type: application/json
+Authorization: Bearer {{ApiToken}}
+
+{
+  "firstName": "Ghost",
+  "lastName": "User",
+  "email": "ghost@techhive.com",
+  "department": "None"
+}
